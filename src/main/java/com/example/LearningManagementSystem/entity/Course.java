@@ -20,8 +20,10 @@ public class Course {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(length = 2000)
     private String name;
 
+    @Column(length = 2000)
     private String description;
 
     @ManyToMany

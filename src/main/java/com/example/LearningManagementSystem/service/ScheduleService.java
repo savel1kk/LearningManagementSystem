@@ -6,6 +6,7 @@ import com.example.LearningManagementSystem.entity.Course;
 import com.example.LearningManagementSystem.entity.Group;
 import com.example.LearningManagementSystem.entity.Schedule;
 import com.example.LearningManagementSystem.entity.Teacher;
+import com.example.LearningManagementSystem.exception.BusinessException;
 import com.example.LearningManagementSystem.exception.ResourceNotFoundException;
 import com.example.LearningManagementSystem.mapper.ScheduleMapper;
 import com.example.LearningManagementSystem.repository.CourseRepository;
@@ -70,6 +71,8 @@ public class ScheduleService extends BaseService<Schedule, Long, ScheduleRequest
 
         Schedule schedule = scheduleMapper.toEntity(request);
 
+        validateCourseRelations(course, group, teacher);
+
         schedule.setGroup(group);
         schedule.setTeacher(teacher);
         schedule.setCourse(course);
@@ -95,6 +98,8 @@ public class ScheduleService extends BaseService<Schedule, Long, ScheduleRequest
 
         scheduleMapper.updateEntity(request, schedule);
 
+        validateCourseRelations(course, group, teacher);
+
         schedule.setGroup(group);
         schedule.setTeacher(teacher);
         schedule.setCourse(course);
@@ -105,19 +110,43 @@ public class ScheduleService extends BaseService<Schedule, Long, ScheduleRequest
     }
 
     @Transactional(readOnly = true)
-    public List<ScheduleResponse> getAllByGroupId(Long groupId) {
-        return scheduleRepository.findAllByGroupId(groupId)
-                .stream()
-                .map(scheduleMapper::toResponse)
-                .toList();
+    public Page<ScheduleResponse> getAllByGroupId(Long groupId, Pageable pageable) {
+
+        if (!groupRepository.existsById(groupId)) {
+            throw new ResourceNotFoundException(
+                    "Группа с ID " + groupId + " не найдена"
+            );
+        }
+
+        return scheduleRepository.findAllByGroup_Id(groupId, pageable)
+                .map(scheduleMapper::toResponse);
     }
 
     @Transactional(readOnly = true)
-    public List<ScheduleResponse> getAllByTeacherId(Long teacherId) {
-        return scheduleRepository.findAllByTeacherId(teacherId)
-                .stream()
-                .map(scheduleMapper::toResponse)
-                .toList();
+    public Page<ScheduleResponse> getAllByTeacherId(Long teacherId, Pageable pageable) {
+
+        if (!teacherRepository.existsById(teacherId)) {
+            throw new ResourceNotFoundException(
+                    "Преподаватель с ID " + teacherId + " не найден"
+            );
+        }
+
+        return scheduleRepository.findAllByTeacher_Id(teacherId, pageable)
+                .map(scheduleMapper::toResponse);
+    }
+
+    private void validateCourseRelations(Course course, Group group, Teacher teacher) {
+
+        if (!course.getTeacher().getId().equals(teacher.getId())) {
+            throw new BusinessException("Указанный преподаватель не ведет данный курс");
+        }
+
+        boolean groupAssignedToCourse = course.getGroups().stream()
+                .anyMatch(courseGroup -> courseGroup.getId().equals(group.getId()));
+
+        if (!groupAssignedToCourse) {
+            throw new BusinessException("Указанная группа не назначена на данный курс");
+        }
     }
 }
 

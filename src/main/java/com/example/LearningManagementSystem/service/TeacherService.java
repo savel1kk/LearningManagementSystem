@@ -46,7 +46,7 @@ public class TeacherService  extends BaseService<Teacher, Long,TeacherRequest, T
         Teacher teacher = teacherRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Преподаватель с ID " + id + " не найден"));
 
-        if (!teacher.getCourses().isEmpty()) {
+        if (teacherRepository.existsByTeacherId(id)) {
             throw new BusinessException("Нельзя удалить преподавателя: за ним закреплены курсы");
         }
 

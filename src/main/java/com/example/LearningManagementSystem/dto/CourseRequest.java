@@ -7,7 +7,7 @@ import java.util.List;
 public record CourseRequest(
 
         @NotBlank
-        @Size(max = 100)
+        @Size(max = 2000)
         String name,
 
         @Size(max = 2000)
@@ -17,7 +17,7 @@ public record CourseRequest(
         @Positive
         Long teacherId,
 
-        @NotEmpty
-        List<@Positive Long>  groupIds
+
+        List<@NotNull @Positive Long>  groupIds
 
 ) {}

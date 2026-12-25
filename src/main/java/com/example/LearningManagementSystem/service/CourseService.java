@@ -65,12 +65,16 @@ public class CourseService  extends BaseService<Course, Long, CourseRequest, Cou
     public CourseResponse create(CourseRequest request) {
 
         Teacher teacher = teacherRepository.findById(request.teacherId())
-                .orElseThrow(() -> new IllegalArgumentException("Преподаватель с ID " + request.teacherId() + " не найден"));
+                .orElseThrow(() -> new ResourceNotFoundException("Преподаватель с ID " + request.teacherId() + " не найден"));
 
-        List<Group> groups = groupRepository.findAllById(request.groupIds());
+        List<Long> groupIds = request.groupIds() == null
+                ? List.of()
+                : request.groupIds();
 
-        if (groups.size() != request.groupIds().size()) {
-            throw new IllegalArgumentException("Не все группы найдены");
+        List<Group> groups = groupRepository.findAllById(groupIds);
+
+        if (groups.size() != groupIds.size()) {
+            throw new ResourceNotFoundException("Не все группы найдены");
         }
 
         Course course = courseMapper.toEntity(request);
@@ -85,26 +89,50 @@ public class CourseService  extends BaseService<Course, Long, CourseRequest, Cou
 
     @Transactional
     public CourseResponse update(Long id, CourseRequest request) {
+
         Course course = courseRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Курс с ID " + id + " не найден"));
+                .orElseThrow(() -> new ResourceNotFoundException("Курс с ID " + id + " не найден"));
 
         Teacher teacher = teacherRepository.findById(request.teacherId())
-                .orElseThrow(() -> new IllegalArgumentException("Преподаватель с ID" + request.teacherId() + " не найден"));
+                .orElseThrow(() -> new ResourceNotFoundException("Преподаватель с ID " + request.teacherId() + " не найден"));
 
-        List<Group> groups = groupRepository.findAllById(request.groupIds());
+        if (scheduleRepository.existsByCourse_IdAndTeacher_IdNot(
+                id, teacher.getId())) {
+            throw new BusinessException("Нельзя изменить преподавателя: курс используется в расписании");
+        }
 
-        if (groups.size() != request.groupIds().size()) {
-            throw new IllegalArgumentException("Не все группы найдены");
+        if (request.groupIds() != null) {
+
+            List<Long> groupIds = request.groupIds();
+
+            List<Group> groups = groupRepository.findAllById(groupIds);
+
+            if (groups.size() != groupIds.size()) {
+                throw new ResourceNotFoundException("Не все группы найдены");
+            }
+
+            boolean hasInvalidSchedule;
+
+            if (groupIds.isEmpty()) {
+                hasInvalidSchedule = scheduleRepository.existsByCourse_Id(id);
+            } else {
+                hasInvalidSchedule = scheduleRepository
+                        .existsByCourse_IdAndGroup_IdNotIn(id, groupIds);
+            }
+
+            if (hasInvalidSchedule) {
+                throw new BusinessException("Нельзя изменить список групп: курс используется в расписании");
+            }
+
+            new ArrayList<>(course.getGroups())
+                    .forEach(course::removeGroup);
+
+            groups.forEach(course::addGroup);
         }
 
         courseMapper.updateEntity(request, course);
 
         course.setTeacher(teacher);
-
-        new ArrayList<>(course.getGroups())
-                .forEach(course::removeGroup);
-
-        groups.forEach(course::addGroup);
 
         Course savedCourse = courseRepository.save(course);
 

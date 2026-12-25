@@ -47,12 +47,12 @@ public class ScheduleController {
     }
 
     @GetMapping("/group/{groupId}")
-    public List<ScheduleResponse> getAllByGroupId(@PathVariable Long groupId) {
-        return scheduleService.getAllByGroupId(groupId);
+    public Page<ScheduleResponse> getAllByGroupId(@PathVariable Long groupId, Pageable pageable) {
+        return scheduleService.getAllByGroupId(groupId, pageable);
     }
 
     @GetMapping("/teacher/{teacherId}")
-    public List<ScheduleResponse> getAllByTeacherId(@PathVariable Long teacherId) {
-        return scheduleService.getAllByTeacherId(teacherId);
+    public Page<ScheduleResponse> getAllByTeacherId(@PathVariable Long teacherId, Pageable pageable) {
+        return scheduleService.getAllByTeacherId(teacherId, pageable);
     }
 }
