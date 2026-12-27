@@ -246,3 +246,12 @@ databaseChangeLog:
             tableName: courses
             columnName: description
             newDataType: VARCHAR(2000)
+
+  - changeSet:
+      id: 010-course-name-length
+      author: savel1kk
+      changes:
+        - modifyDataType:
+            tableName: courses
+            columnName: name
+            newDataType: VARCHAR(255)

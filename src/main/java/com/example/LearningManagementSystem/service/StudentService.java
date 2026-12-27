@@ -46,7 +46,13 @@ public class StudentService extends BaseService<Student, Long, StudentRequest, S
 
     @Transactional
     public void deleteById(Long id) {
-        super.deleteById(id, "Студента с  ID " + id +  " не найден");
+        Student student = studentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Студент с ID " + id + " не найден"));
+
+        new ArrayList<>(student.getGroups())
+                .forEach(student::removeGroup);
+
+        studentRepository.delete(student);
     }
 
     @Transactional

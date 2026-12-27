@@ -13,7 +13,7 @@ import java.lang.annotation.Target;
 @Constraint(validatedBy = ScheduleTimeValidator.class)
 public @interface ValidScheduleTime {
 
-    String message() default "Время окончания занятия не должно быть позже времени начала";
+    String message() default "Время окончания занятия должно быть позже времени начала";
 
     Class<?>[] groups() default {};
 

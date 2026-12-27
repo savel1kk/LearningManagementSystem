@@ -7,7 +7,7 @@ import java.util.List;
 public record CourseRequest(
 
         @NotBlank
-        @Size(max = 2000)
+        @Size(max = 255)
         String name,
 
         @Size(max = 2000)

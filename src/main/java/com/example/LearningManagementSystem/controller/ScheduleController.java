@@ -5,8 +5,10 @@ import com.example.LearningManagementSystem.dto.ScheduleResponse;
 import com.example.LearningManagementSystem.service.ScheduleService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,7 +22,7 @@ public class ScheduleController {
     private final ScheduleService scheduleService;
 
     @GetMapping
-    public Page<ScheduleResponse> getAll(Pageable pageable) {
+    public Page<ScheduleResponse> getAll(@ParameterObject @PageableDefault(sort = "startAt") Pageable pageable) {
         return scheduleService.getAll(pageable);
     }
 
@@ -47,12 +49,12 @@ public class ScheduleController {
     }
 
     @GetMapping("/group/{groupId}")
-    public Page<ScheduleResponse> getAllByGroupId(@PathVariable Long groupId, Pageable pageable) {
+    public Page<ScheduleResponse> getAllByGroupId(@PathVariable Long groupId, @ParameterObject @PageableDefault(sort = "startAt") Pageable pageable) {
         return scheduleService.getAllByGroupId(groupId, pageable);
     }
 
     @GetMapping("/teacher/{teacherId}")
-    public Page<ScheduleResponse> getAllByTeacherId(@PathVariable Long teacherId, Pageable pageable) {
+    public Page<ScheduleResponse> getAllByTeacherId(@PathVariable Long teacherId, @ParameterObject @PageableDefault(sort = "startAt") Pageable pageable) {
         return scheduleService.getAllByTeacherId(teacherId, pageable);
     }
 }

@@ -5,8 +5,10 @@ import com.example.LearningManagementSystem.dto.TeacherResponse;
 import com.example.LearningManagementSystem.service.TeacherService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,7 +20,7 @@ public class TeacherController {
     private final TeacherService teacherService;
 
     @GetMapping
-    public Page<TeacherResponse> getAll(Pageable pageable) {
+    public Page<TeacherResponse> getAll(@ParameterObject @PageableDefault(sort = "id") Pageable pageable) {
         return teacherService.getAll(pageable);
     }
 
